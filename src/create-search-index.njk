@@ -1,0 +1,31 @@
+---
+permalink: /search-index.json
+eleventyExcludeFromCollections: true
+---
+[
+{%- for post in collections.posts -%}
+{%- if not loop.first -%},{%- endif -%}
+{
+"id": {{ loop.index0 | dump | safe }},
+"title": {{ post.data.title | dump | safe }},
+"description": {{ post.data.description | dump | safe }},
+"url": {{ post.url | dump | safe }},
+"tags": {{ post.data.tags | dump | safe }},
+"content": {{ post.templateContent | striptags | trim | dump | safe }},
+"folder" : "post"
+}
+{%- endfor -%}
+,
+{%- for link in collections.links -%}
+{%- if not loop.first -%},{%- endif -%}
+{
+"id": {{ (loop.index0 + 1000)| dump | safe }},
+"title": {{ link.data.url | dump | safe }},
+"description": {{ link.data.description | dump | safe }},
+"url": {{ link.data.url | dump | safe }},
+"tags": {{ link.data.tags | dump | safe }},
+"content": {{ link.data.description | striptags | trim | dump | safe }},
+"folder": "link"
+}
+{%- endfor -%}
+]

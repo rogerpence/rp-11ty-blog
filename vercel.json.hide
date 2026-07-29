@@ -1,0 +1,6 @@
+{
+    "framework": "eleventy",
+    "installCommand": "pnpm install --frozen-lockfile",
+    "buildCommand": "pnpm run build",
+    "outputDirectory": "_site"
+}

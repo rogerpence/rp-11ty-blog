@@ -1,0 +1,119 @@
+import { Document } from "/scripts/flexsearch.bundle.module.min.js";
+
+const availableSearchConstraintFields = ['title', 'content', 'tags']
+
+let index = null;
+
+self.addEventListener("message", async (event) => {
+    const { type, data } = event.data;
+
+    if (type === "init") {
+        /**
+         * The 'store' property defines the search result output properties.
+         * The 'index' property defines the properties that are indexed. 
+         */
+        index = new Document({
+            document: {
+                id: "id",
+                store: ["title", "url", "tags"],
+                index: ["title", "content", "tags", "folder"],
+            },
+            tokenize: "forward",
+        });
+
+        /**
+         * Search result properties are fetched from the index object.
+         */
+        for (const post of data.posts) {
+            index.add({
+                id: post.id,
+                title: post.title,
+                content: post.content,
+                tags: (post.tags || []).join(","),
+                url: post.url,
+            });
+        }
+
+        self.postMessage({ type: "ready" });
+    } else if (type === "search") {
+        const results = search(data.query);
+        self.postMessage({ type: "results", data: results });
+    }
+});
+
+function searchAllFields(query) {
+    const matchesById = new Map();
+    for (const fieldResult of index.search(query, {
+        enrich: true,
+        limit: 10,
+    })) {
+        for (const match of fieldResult.result) {
+            matchesById.set(match.id, match.doc);
+        }
+    }
+    return [...matchesById.values()];
+}
+
+function search(query) {
+    // Get searchprefix if provided.
+    const constrainedSearch = query.match(/^(\w+):(.+)$/);
+    // Get constrainedSearchField if provided (ie, tags:, title:, etc)
+    // and search term.
+    const [constrainedSearchField, searchTerm] = constrainedSearch
+        ? [constrainedSearch[1], constrainedSearch[2].trim()]
+        : [null, query.trim()];
+
+    if (!searchTerm) return [];
+
+    // If constrainedSearchField isn't an available constrant field. 
+    if (constrainedSearchField && !availableSearchConstraintFields.includes(constrainedSearchField)) {
+        console.warn(`Unknown field: ${constrainedSearchField}. Searching all fields.`);
+        return searchAllFields(searchTerm);
+    }
+
+    if (constrainedSearchField) {
+        const fieldResult = index
+            .search(searchTerm, { enrich: true, limit: 20 })
+            .find((result) => result.field === constrainedSearchField);
+        return fieldResult?.result.map((match) => match.doc) ?? [];
+    } else {
+        return searchAllFields(searchTerm);
+    }
+}
+
+
+
+
+function search_save(payload) {
+    const searchTerm = payload.query;
+    const constrainedProperty = payload.property_constraint;
+    const constrainedFolder = payload.folder_constraint;
+
+    if (constrainedProperty == "all" && constrainedFolder == "all") {
+        return searchAllFields(searchTerm);
+    }
+
+    const constraints = [];
+    if (constrainedProperty !== "all") constraints.push(constrainedProperty);
+    if (constrainedFolder !== "all") constraints.push(constrainedFolder);
+
+    const rawSearchResult = index.search(searchTerm, {
+        //        tag: { folder: constrainedFolder },
+        enrich: true,
+        limit: 20,
+    });
+
+    const uniqueIdCombos = groupByDocId(rawSearchResult);
+
+    const searchResult = rawSearchResult
+        .flatMap((item) => item.result)
+        .reduce((acc, current) => {
+            if (!acc.find((item) => item.id === current.id)) {
+                current.doc["sourceFields"] = uniqueIdCombos[current.id];
+                acc.push(current.doc);
+            }
+            return acc;
+        }, []);
+
+    return searchResult;
+}

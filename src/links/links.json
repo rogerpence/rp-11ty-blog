@@ -1,0 +1,7 @@
+{
+    "layout": "link.njk",
+    "tags": "links",
+    "eleventyComputed": {
+        "slug": "{{ page.fileSlug }}"
+    }
+}

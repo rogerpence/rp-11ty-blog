@@ -1,0 +1,31 @@
+function search_original(payload) {
+    // Get searchprefix if provided.
+    const constrainedSearch = payload.query.match(/^(\w+):(.+)$/);
+    // Get constrainedSearchField if provided (ie, tags:, title:, etc)
+    // and search term.
+    const [constrainedSearchField, searchTerm] = constrainedSearch
+        ? [constrainedSearch[1], constrainedSearch[2].trim()]
+        : [null, payload.query.trim()];
+
+    if (!searchTerm) return [];
+
+    // If constrainedSearchField isn't an available constrant field.
+    if (
+        constrainedSearchField &&
+        !availableSearchConstraintFields.includes(constrainedSearchField)
+    ) {
+        console.warn(
+            `Unknown field: ${constrainedSearchField}. Searching all fields.`,
+        );
+        return searchAllFields(searchTerm);
+    }
+
+    if (constrainedSearchField) {
+        const fieldResult = index
+            .search(searchTerm, { enrich: true, limit: 20 })
+            .find((result) => result.field === constrainedSearchField);
+        return fieldResult?.result.map((match) => match.doc) ?? [];
+    } else {
+        return searchAllFields(searchTerm);
+    }
+}

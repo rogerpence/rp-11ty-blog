@@ -1,0 +1,66 @@
+<header>
+    <p>roger pence</p>
+    <nav>
+        <!-- <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <button type="button" id="search-open">Search</button> -->
+
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+        <button type="button" id="theme-toggle" aria-label="Toggle theme" aria-pressed="false">Dark mode</button>
+        <button type="button" id="search-open">Search</button>
+
+    </nav>
+
+    <div class="search-dialog-wrapper" style="container-name: search-dialog-wrapper;">
+        <dialog id="search-dialog">
+            <article>
+                <div class="dialog-header">
+                    <div>Search<span id="search-results-count" style="font-size: .7rem;"></span></div>
+                    <button aria-label="Close" rel="prev" id="search-close"></button>
+                </div>
+                <input type="search" id="search-input" placeholder="Search posts...">
+                <details>
+                    <summary>Advanced Search</summary>
+                    <div>
+                        <span>Folder to search: </span>
+                        <input id="folder-search-constraint-all" checked name="folder-constraint" type="radio"
+                            value="all">
+                        <label for="folder-search-constraint-all">All</label>
+
+                        <input id="folder-search-constraint-posts" name="folder-constraint" type="radio" value="post">
+                        <label for="folder-search-constraint-posts">Posts</label>
+
+                        <input id="folder-search-constraint-links" name="folder-constraint" type="radio" value="link">
+                        <label for="older-search-constraint-links">Links</label>
+                    </div>
+
+                    <div>
+                        <span>Limit search to one of these properties: </span>
+                        <input id="property-search-constraint-all" checked name="property-constraint" type="radio"
+                            value="all">
+                        <label for="property-search-constraint-all">All</label>
+
+                        <input id="property-search-constraint-tags" name="property-constraint" type="radio"
+                            value="tags">
+                        <label for="property-search-constraint-tags">Tags</label>
+
+                        <input id="property-search-constraint-content" name="property-constraint" type="radio"
+                            value="content">
+                        <label for="property-search-constraint-content">Content</label>
+
+                        <input id="property-search-constraint-title" name="property-constraint" type="radio"
+                            value="title">
+                        <label for="property-search-constraint-title">Title</label>
+                    </div>
+                </details>
+                <div class="search-results">
+                    <ul id="search-results"></ul>
+                </div>
+            </article>
+        </dialog>
+    </div>
+</header>

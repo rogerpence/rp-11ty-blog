@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nohup npx @11ty/eleventy --serve --port=8181)",
+      "Read(//tmp/**)",
+      "Bash(sleep 3; cat /tmp/eleventy-serve.log)",
+      "Bash(curl -s http://localhost:8181/search-index.json)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8181/search/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8181/assets/flexsearch.bundle.module.min.js)",
+      "Bash(node -e ' *)",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(npx @11ty/eleventy)",
+      "Bash(curl -s -o /dev/null -w \"index: %{http_code}\\\\n\" http://localhost:8181/)",
+      "Bash(curl -s http://localhost:8181/)",
+      "Bash(curl -s -o /dev/null -w \"search page \\(should 404 now\\): %{http_code}\\\\n\" http://localhost:8181/search/)",
+      "Bash(powershell -Command 'Get-CimInstance Win32_Process -Filter \"Name='\\\\''node.exe'\\\\''\" | Where-Object { $_.CommandLine -like '\\\\''*eleventy*'\\\\'' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }')",
+      "Bash(curl -s -o /dev/null -w \"after kill: %{http_code}\\\\n\" http://localhost:8181/)",
+      "Skill(dataviz)",
+      "Skill(dataviz:*)"
+    ]
+  }
+}
